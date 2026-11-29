@@ -100,6 +100,9 @@ final class AppModel {
     private(set) var relationLabels = RelationLabels.empty
     /// Every page's hover card, built with the labels; see `LinkPreviews`.
     private(set) var linkPreviews = LinkPreviews.empty
+    /// The prove2.me statuses a page's formalization links show; see
+    /// `FormalStatusSnapshot`.
+    private(set) var formalStatus = FormalStatusSnapshot.empty
     /// Pages the manifest marks `unlisted`. Real nodes — they take part in
     /// relations and in the closure — kept out of browse and navigation only.
     private(set) var unlistedPaths: Set<String> = []
@@ -1345,6 +1348,7 @@ final class AppModel {
         relationLabels = library.labels
         derivation = library.derivation
         linkPreviews = library.linkPreviews
+        formalStatus = library.formalStatus
         textGrep = library.textGrep
         libraryGeneration += 1
         unlistedPaths = library.manifest.unlistedPaths

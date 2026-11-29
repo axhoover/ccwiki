@@ -3,7 +3,8 @@ import Foundation
 import OSLog
 
 /// What the clone's files held when a load read them: a digest of every file
-/// `WikiIndex` lists, plus the manifest and the macro table
+/// `WikiIndex` lists, plus the manifest, the macro table and the prove2.me
+/// status snapshot
 /// (plans/reader-comforts.md §3.3). Two of them compared say what a pull
 /// changed, for a clone and a snapshot alike, without asking git: no previous
 /// commit is needed, a clone edited by hand is caught, and tests drive it
@@ -19,6 +20,8 @@ struct ContentFingerprints: Equatable, Sendable {
     let manifest: String?
     /// `macros.ts`.
     let macros: String?
+    /// `.formal/status.json`.
+    var formalStatus: String? = nil
 
     /// The fingerprints of the clone at `cloneRoot`: every file read and
     /// hashed, nothing parsed.
@@ -58,6 +61,9 @@ struct ContentScan: Sendable {
     /// The manifest's bytes; nil when it is missing or cannot be read, which
     /// `RelationsManifest.load` then explains.
     let manifest: Data?
+    /// The prove2.me status snapshot's bytes; nil when there is none, as in
+    /// a clone from before the wiki linked any formalization.
+    let formalStatus: Data?
     let fingerprints: ContentFingerprints
 
     static func read(cloneRoot: URL) -> ContentScan {
@@ -82,17 +88,21 @@ struct ContentScan: Sendable {
         }
         let manifest = try? Data(contentsOf: cloneRoot.appending(path: RelationsManifest.displayPath))
         let macros = try? Data(contentsOf: cloneRoot.appending(path: "macros.ts"))
+        let formalStatus = try? Data(
+            contentsOf: cloneRoot.appending(path: FormalStatusSnapshot.displayPath))
         return ContentScan(
-            files: files, pages: pages, manifest: manifest,
+            files: files, pages: pages, manifest: manifest, formalStatus: formalStatus,
             fingerprints: ContentFingerprints(
                 pages: digests,
                 manifest: manifest.map(ContentFingerprints.digest),
-                macros: macros.map(ContentFingerprints.digest)))
+                macros: macros.map(ContentFingerprints.digest),
+                formalStatus: formalStatus.map(ContentFingerprints.digest)))
     }
 }
 
 /// The difference between two scans: which content files came, changed or
-/// went, and whether the manifest or the macros changed.
+/// went, and whether the manifest, the macros or the prove2.me statuses
+/// changed.
 struct LibraryChanges: Equatable, Sendable {
 
     /// `content/`-relative paths, as `ContentFingerprints.pages` keys them.
@@ -101,6 +111,7 @@ struct LibraryChanges: Equatable, Sendable {
     var deleted: Set<String>
     var manifestChanged: Bool
     var macrosChanged: Bool
+    var formalStatusChanged = false
 
     static let none = LibraryChanges(
         added: [], modified: [], deleted: [], manifestChanged: false, macrosChanged: false)
@@ -120,11 +131,13 @@ struct LibraryChanges: Equatable, Sendable {
         }
         changes.manifestChanged = old.manifest != new.manifest
         changes.macrosChanged = old.macros != new.macros
+        changes.formalStatusChanged = old.formalStatus != new.formalStatus
         return changes
     }
 
     var isEmpty: Bool {
         added.isEmpty && modified.isEmpty && deleted.isEmpty && !manifestChanged && !macrosChanged
+            && !formalStatusChanged
     }
 
     /// Every content file that came, changed or went, assets included.

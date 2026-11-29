@@ -681,6 +681,7 @@ final class ReaderSession: Identifiable {
         renderer.relationLabels = model.relationLabels
         renderer.linkPreviews = model.linkPreviews
         renderer.buildsPreviews = model.showsLinkPreviews
+        renderer.formalStatus = model.formalStatus
         var notices: [RenderRequest.Notice] = []
         if model.macros.isEmpty {
             notices.append(RenderRequest.Notice(
@@ -769,6 +770,31 @@ final class ReaderSession: Identifiable {
     /// The same page on cryptology.city, for "Open on the website" and
     /// "Copy Link".
     var currentSiteURL: URL? { siteURL(for: location) }
+
+    /// Wiki → Copy Formalization Brief: the reduction on the page being read,
+    /// written up for an agent drafting a prove2.me mission proposal
+    /// (`FormalizationBrief`). Nil on any other page, and on a reduction
+    /// whose whole Statement is already formalized and proved.
+    var currentFormalizationBrief: String? {
+        guard let page = currentPage, let relation = openRelation(on: page) else { return nil }
+        return FormalizationBrief.text(
+            for: relation, page: page, manifest: model.relations,
+            labels: model.relationLabels, status: model.formalStatus,
+            siteURL: { AppModel.siteURL(slug: $0, anchor: $1) })
+    }
+
+    /// Whether the menu's Copy Formalization Brief has a brief to copy,
+    /// without writing it.
+    var canCopyFormalizationBrief: Bool {
+        currentPage.flatMap(openRelation(on:)) != nil
+    }
+
+    private func openRelation(on page: WikiPage) -> Relation? {
+        guard let relation = model.relations.relation(onPage: page.path),
+              FormalizationBrief.isOpen(relation, status: model.formalStatus)
+        else { return nil }
+        return relation
+    }
 
     /// Where `location` is on cryptology.city. The app's own pages are not
     /// there.

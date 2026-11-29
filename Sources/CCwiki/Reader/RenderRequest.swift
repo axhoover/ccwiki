@@ -62,6 +62,10 @@ struct RenderRequest: Sendable {
     /// so a correction is built at the revision the reader was shown
     /// (plans/corrections.md §3.5). Nil for the app's own pages.
     var revision: String?
+    /// An object page's prove2.me lines, which `ccwiki.js` inserts under
+    /// the H1 and under variant headings after render (`FormalLinks`). Empty
+    /// on every other page, and then the payload carries no `formal`.
+    var formal: [FormalLinks.Line] = []
 
     struct Notice: Sendable {
         let level: String  // "info" | "warning"
@@ -93,6 +97,17 @@ struct RenderRequest: Sendable {
         if let anchor { payload["anchor"] = anchor }
         if let revision { payload["revision"] = revision }
         if !previews.isEmpty { payload["previews"] = previews.mapValues(\.jsonObject) }
+        if !formal.isEmpty {
+            payload["formal"] = formal.map { line -> [String: Any] in
+                var object: [String: Any] = [
+                    "links": line.links.map {
+                        ["prefix": $0.prefix, "text": $0.text, "href": $0.href, "title": $0.title]
+                    },
+                ]
+                if let anchor = line.anchor { object["anchor"] = anchor }
+                return object
+            }
+        }
 
         guard let data = try? JSONSerialization.data(withJSONObject: payload),
               let json = String(data: data, encoding: .utf8)
@@ -123,6 +138,10 @@ struct PageRenderer: Sendable {
     /// payload without them, so `ccwiki.js` needs no flag of its own.
     var linkPreviews = LinkPreviews.empty
     var buildsPreviews = true
+    /// The prove2.me statuses the formalization links show. Empty, every
+    /// link is shown without one, as the site shows an item its snapshot
+    /// lacks.
+    var formalStatus = FormalStatusSnapshot.empty
 
     /// Image extensions the reader inlines for `![[…]]` embeds.
     private static let imageExtensions: Set<String> = [
@@ -141,9 +160,13 @@ struct PageRenderer: Sendable {
         let classPage = Wikilink(
             target: RelationMeta.classPage, rawAnchor: nil, alias: nil, isEmbed: false,
             range: page.body.startIndex..<page.body.startIndex)
+        let formalPart = relations.relation(onPage: page.path).flatMap {
+            FormalLinks.metaPart($0.formal, status: formalStatus)
+        }
         if index.resolve(classPage, from: page.path).isResolved,
            let line = RelationMeta.line(
-               for: page.frontmatter, manifest: relations, labels: relationLabels) {
+               for: page.frontmatter, manifest: relations, labels: relationLabels,
+               formal: formalPart) {
             markdown = RelationMeta.insertUnderH1(line, into: markdown)
         }
 
@@ -205,6 +228,8 @@ struct PageRenderer: Sendable {
             anchor: anchor,
             notices: allNotices)
         request.previews = previews
+        request.formal = FormalLinks.objectLines(
+            onPage: page.path, manifest: relations, status: formalStatus)
         return request
     }
 

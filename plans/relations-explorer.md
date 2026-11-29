@@ -1455,7 +1455,8 @@ trusting a UI change. Every PR is a draft, and **no one merges to `main`**.
   - a multi-hypothesis reduction's title has every hypothesis;
   - a circumvented barrier's meta says so;
   - external, asset, folder and same-page links get no entry;
-  - the LWE page's payload stays under 80 KB.
+  - the LWE page's payload stays under 100 KB (80 KB until wiki `aea8233`,
+    where it reached 81,125 bytes).
 - **Corpus** (`make test-corpus`): every page-level card is non-empty except
   the 236 reference pages with no abstract and the known stubs. That number
   is pinned, so a change shows up.

@@ -174,7 +174,8 @@ struct RelationsManifest: Sendable {
                 title: raw.title,
                 aliases: raw.aliases,
                 unlisted: raw.unlisted,
-                refutedBy: raw.refutedBy)
+                refutedBy: raw.refutedBy,
+                formal: raw.formal.compactMap(\.item))
             manifest.objectsByID[object.id] = object
             // Variants share their host's page, so this is a list.
             manifest.objectIDsByPath[object.path, default: []].append(object.id)
@@ -215,6 +216,7 @@ struct RelationsManifest: Sendable {
                 securityLoss: raw.securityLoss,
                 heuristic: raw.heuristic,
                 rationale: raw.rationale,
+                formal: raw.formal.compactMap(\.item),
                 status: PageStatus(rawValue: raw.status) ?? .draft,
                 path: Self.contentRelative(raw.page),
                 slug: raw.slug,
@@ -512,6 +514,10 @@ struct RelationObject: Sendable, Identifiable, Hashable {
     /// the wiki ships the field (plans/wiki-asks.md ask 2). The derivation
     /// reads it as R14's refutation, ahead of the curation's.
     let refutedBy: [String]
+    /// The object's or variant's prove2.me formalizations, in the page's
+    /// order. Empty when it has none, and in a clone from before the wiki
+    /// listed any.
+    let formal: [FormalItem]
 
     var isVariant: Bool { kind == .variant }
 }
@@ -580,6 +586,11 @@ struct Relation: Sendable, Identifiable, Hashable {
     /// Purely explanatory: a rationale never changes what a value means. Wiki
     /// source, so the chrome reads it through `why(_:)`.
     let rationale: [String: String]
+    /// The result's prove2.me formalizations, the one the Statement is about
+    /// first; that one says how much of the Statement they cover together.
+    /// Empty when it has none. Why the formal statement differs from the
+    /// page's is `rationale["formal"]`.
+    let formal: [FormalItem]
     let status: PageStatus
     let path: String
     let slug: String
@@ -779,9 +790,10 @@ private struct DTO: Decodable {
         var aliases: [String]
         var unlisted: Bool
         var refutedBy: [String]
+        var formal: [RawFormal]
 
         enum CodingKeys: String, CodingKey {
-            case id, kind, type, page, slug, anchor, of, title, aliases, unlisted, refutedBy
+            case id, kind, type, page, slug, anchor, of, title, aliases, unlisted, refutedBy, formal
         }
 
         init(from decoder: Decoder) throws {
@@ -797,6 +809,7 @@ private struct DTO: Decodable {
             aliases = c.value(.aliases, or: [])
             unlisted = c.value(.unlisted, or: false)
             refutedBy = c.value(.refutedBy, or: [])
+            formal = c.value(.formal, or: [])
         }
     }
 
@@ -813,6 +826,7 @@ private struct DTO: Decodable {
         var securityLoss: String
         var heuristic: Bool
         var rationale: [String: String]
+        var formal: [RawFormal]
         var status: String
         var page: String
         var slug: String
@@ -821,7 +835,7 @@ private struct DTO: Decodable {
         // `class` is a Swift keyword.
         enum CodingKeys: String, CodingKey {
             case id, kind, hypotheses, conclusion, reverseClass, model, source, via, securityLoss
-            case heuristic, rationale, status, page, slug, title
+            case heuristic, rationale, formal, status, page, slug, title
             case reductionClass = "class"
         }
 
@@ -839,10 +853,35 @@ private struct DTO: Decodable {
             securityLoss = c.value(.securityLoss, or: "")
             heuristic = c.value(.heuristic, or: false)
             rationale = c.optional(.rationale, RawRationale.self)?.entries ?? [:]
+            formal = c.value(.formal, or: [])
             status = c.value(.status, or: "")
             page = c.value(.page, or: "")
             slug = c.value(.slug, or: "")
             title = c.value(.title, or: "")
+        }
+    }
+
+    /// One `formal` entry: `{ kind, lean, prove2me, covers? }`. An entry
+    /// with a missing or mistyped field decodes to defaults, and `item` then
+    /// drops it, so one bad entry costs that entry, not the list.
+    struct RawFormal: Decodable {
+        var kind: String
+        var lean: String
+        var prove2me: String
+        var covers: String?
+
+        enum CodingKeys: String, CodingKey { case kind, lean, prove2me, covers }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            kind = c.value(.kind, or: "")
+            lean = c.value(.lean, or: "")
+            prove2me = c.value(.prove2me, or: "")
+            covers = c.optional(.covers)
+        }
+
+        var item: FormalItem? {
+            FormalItem(kind: kind, lean: lean, prove2me: prove2me, covers: covers)
         }
     }
 

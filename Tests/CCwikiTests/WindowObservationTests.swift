@@ -106,7 +106,7 @@ struct WindowObservationTests {
     }
 
     private static func facts(_ overlay: PreviewOverlay, _ page: WikiPage) -> [String] {
-        facts(overlay.request(for: page, hiddenPaths: [], relations: .empty, labels: .empty))
+        facts(overlay.request(for: page, hiddenPaths: [], relations: .empty, labels: .empty, formalStatus: .empty))
     }
 
     /// `page`'s preview through an overlay built afresh for `index` and
@@ -143,7 +143,7 @@ struct WindowObservationTests {
         // A pause in typing renders through it what a fresh overlay renders.
         let page = try Self.editedPRF()
         #expect(Self.facts(reused, page) == Self.fresh(page, index: index, review: review))
-        let citation = reused.request(for: page, hiddenPaths: [], relations: .empty, labels: .empty)
+        let citation = reused.request(for: page, hiddenPaths: [], relations: .empty, labels: .empty, formalStatus: .empty)
             .links[ReviewPayloadTests.ggmLink]
         #expect(citation?.kind == "new")
     }
@@ -216,7 +216,7 @@ struct WindowObservationTests {
         #expect(loaded.newPages.isEmpty)
         #expect(Self.facts(loaded, page) != before)
         #expect(Self.facts(loaded, page) == Self.fresh(page, index: synced, review: review))
-        let citation = loaded.request(for: page, hiddenPaths: [], relations: .empty, labels: .empty)
+        let citation = loaded.request(for: page, hiddenPaths: [], relations: .empty, labels: .empty, formalStatus: .empty)
             .links[ReviewPayloadTests.ggmLink]
         #expect(citation?.kind == "page")
 

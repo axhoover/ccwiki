@@ -109,8 +109,12 @@ every addition is additive and the decoder reads each one with a default.
 | `rationale` | both | 198 reductions, 32 barriers | Short sentences keyed by field. The corpus uses `class`, `model`, `heuristic` and `strength`; the contract also allows `kind`, `source`, `via`, `securityLoss` on a reduction and `conditionalOn`, `source`, `oracle` on a barrier, and every one is wired. The page body does not repeat them, so the inspector shows each as the tooltip of the value it justifies (`oracle`, which has no field, beside the barrier's class), and in row tooltips as "Why fully black-box: …". The site does not show them at all. They are wiki prose, five with TeX in them (`$\classBPP$`, `level-$j$`), so every one is read through `Relation.why(_:)` / `Barrier.why(_:)`, which reduce it with `RelationText.sentence` (§9). |
 | class `fixed-construction` | classes | 9 barriers | Read from `classes` like any class. It implies only `free`, so such a barrier bites no RTV04-classed reduction. |
 
-`graphSlug` is still ignored (see §2), and `formal` is documented upstream but
-appears nowhere.
+`graphSlug` is still ignored (see §2). `formal`, the prove2.me
+formalizations of a reduction, an object or a variant, arrived on
+2026-11-29 (wiki PR #69) as a list of `{kind, lean, prove2me, covers?}`;
+`RelationObject.formal` and `Relation.formal` carry it, and
+[formalizations.md](formalizations.md) is how the reader shows it. Its
+earlier reserved string form decodes as an empty list.
 
 ## 4. `kind` — three claims, three renderings
 

@@ -5,6 +5,57 @@ learned, what surprised you (`SWIFTUI-RULES.md` §10.1). Newest at the top.
 
 ---
 
+## 2026-11-29 — prove2.me formalizations, after wiki PR #69
+
+The wiki now links Lean formalizations on prove2.me: `formal` on
+reductions, objects and variants in `relations.json`, and a weekly status
+snapshot at `.formal/status.json`. The reader shows them as the site does
+([plans/formalizations.md](plans/formalizations.md)).
+
+- `FormalItem`, `FormalStatusSnapshot` and `FormalLinks`
+  (`Wiki/Formalization.swift`), a port of `formalLinks.ts`; the manifest
+  decodes `formal`; the snapshot is read and fingerprinted with the
+  manifest, and a change to it re-renders page readers.
+- Reduction pages: "Lean: proved ↗" in the relation-meta line, after the
+  sources. Object pages: lines under the H1 and variant headings, inserted
+  by `ccwiki.js` after render so `SourceLineMap` is untouched.
+- `FormalizationTests` ports the site's cases.
+- The editor preview shows them too (a review finding: it had dropped
+  the status and the object-page lines).
+- Wiki → **Copy Formalization Brief** on a reduction not yet formalized
+  in full: the result, what is formalized, the page and the wiki's
+  conventions as Markdown, for an agent in a `prove2me_workspace`
+  (plans/formalizations.md §4.4; Alex chose this first step over the full
+  agent job of §4.3).
+
+**Wiki drift found, not fixed here.** Since the golden file's wiki commit
+(`ab81f02`, 2026-10-04) the manifest grew from 262 objects, 283 reductions
+and 32 barriers to 681, 910 and 104. Against wiki `d4a2874`,
+`derivations_reference.py --check-quotes` finds 42 of the curation's 117
+quotes; 5 curated edges are gone and 18 changed. The app degrades as
+designed (an unfound quote is never shown as the page's text), but the
+curation and the golden file need a review round of their own, and
+`--selftest` on the new manifest ran past 10 minutes and 4.6 GB before it
+was stopped.
+
+**Corpus CI against the wiki's HEAD** (`aea8233`, wiki PR #70). Fixed
+here: the relation-meta corpus test now expects the formalization part,
+and `RelationText` reduces TeX spacing (`\,`, `\;`, `\:`, `\>`, `\ `,
+`\!`, `\quad`) that a barrier's `rationale.formal` brought. Wiki-side:
+`\cal M` in the DKO13 abstract fails the macro check, so it goes to a
+wiki PR of its own. LWE's link previews reached 81,125 bytes, so their budget is now 100 KB
+(Alex's call).
+
+The swiftui-pro, typography-designer and macos-design skills were not
+installed in this session. No type style was added: the lines reuse
+`.relation-meta`.
+
+**Checks.** No Swift toolchain here; CI's `make check` on macOS is the
+compile and test gate. `ccwiki.js` parses, and the lines were checked in
+Chromium with the real `Resources/web` on two wiki pages.
+
+---
+
 ## 2026-10-27 — Undo Close Tab and the count, after review
 
 Six review findings on `claude/undo-close-tab-find-count`, each checked

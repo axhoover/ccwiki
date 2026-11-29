@@ -21,6 +21,11 @@ import Foundation
 /// frontmatter cannot: the type of the conclusion, and the title and address
 /// behind a `conditional-on` id.
 ///
+/// A reduction with a prove2.me formalization also links it, after the
+/// sources ("· Lean: proved"). That part comes from the manifest and the
+/// status snapshot, not the frontmatter, so the caller builds it
+/// (`FormalLinks.metaPart`) and passes it in; without one the line has none.
+///
 /// The parts, their order, wording, links and separator are the site's; where
 /// the two disagree, the site is right. `RelationMetaTests` ports the cases of
 /// `relationMeta.test.ts`.
@@ -60,19 +65,26 @@ enum RelationMeta {
     // MARK: The line
 
     /// The line for a page, marker included, or nil when the page is neither a
-    /// reduction nor a barrier, or its fields leave nothing to say.
+    /// reduction nor a barrier, or its fields leave nothing to say. `formal`
+    /// is a reduction's formalization part, as `FormalLinks.metaPart` builds
+    /// it.
     static func line(
-        for frontmatter: Frontmatter, manifest: RelationsManifest, labels: RelationLabels
+        for frontmatter: Frontmatter, manifest: RelationsManifest, labels: RelationLabels,
+        formal: String? = nil
     ) -> String? {
-        let parts = Self.parts(for: frontmatter, manifest: manifest, labels: labels)
+        let parts = Self.parts(
+            for: frontmatter, manifest: manifest, labels: labels, formal: formal)
         guard !parts.isEmpty else { return nil }
         return parts.joined(separator: separator) + " " + marker
     }
 
     /// The parts of the line, as markdown, in display order. Empty parts are
-    /// left out, so the result may be empty.
+    /// left out, so the result may be empty. `formal` goes after a
+    /// reduction's sources and before its security loss, as on the site; a
+    /// barrier has none.
     static func parts(
-        for frontmatter: Frontmatter, manifest: RelationsManifest, labels: RelationLabels
+        for frontmatter: Frontmatter, manifest: RelationsManifest, labels: RelationLabels,
+        formal: String? = nil
     ) -> [String] {
         let fields = frontmatter.fields
         let reductionClass = scalar(fields["class"])
@@ -103,6 +115,7 @@ enum RelationMeta {
             let via = list(fields["via"])
             if !via.isEmpty { parts.append("via " + via.joined(separator: ", ")) }
             if !sources.isEmpty { parts.append(sources.joined(separator: ", ")) }
+            if let formal, !formal.isEmpty { parts.append(formal) }
             let loss = scalar(fields["security-loss"])
             if !loss.isEmpty { parts.append("security loss: " + loss) }
 
