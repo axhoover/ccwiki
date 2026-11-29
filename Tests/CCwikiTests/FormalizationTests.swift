@@ -287,6 +287,36 @@ struct FormalizationTests {
         ])
     }
 
+    @Test("the editor's preview shows the formalizations as the reader does")
+    func editorPreviewMatchesReader() throws {
+        let (index, root) = try RelationMetaTests.makeIndex()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let status = Self.snapshot(milestone: "Proved")
+        var reader = PageRenderer(index: index)
+        reader.relations = Self.manifest
+        reader.formalStatus = status
+        reader.buildsPreviews = false
+        let overlay = PreviewOverlay(index: index, generation: 1, review: nil)
+
+        for path in ["Reductions/a-to-b.md", "Primitives/b-page.md"] {
+            let page = try #require(index.pages[path])
+            let shown = reader.request(for: page)
+            let preview = overlay.request(
+                for: page, hiddenPaths: [], relations: Self.manifest, labels: .empty,
+                formalStatus: status)
+            #expect(preview.markdown == shown.markdown, "\(path): the line and its status")
+            #expect(preview.formal == shown.formal, "\(path): the object-page lines")
+        }
+        let reduction = overlay.request(
+            for: try #require(index.pages["Reductions/a-to-b.md"]), hiddenPaths: [],
+            relations: Self.manifest, labels: .empty, formalStatus: status)
+        #expect(reduction.markdown.contains("[Lean: proved](<https://prove2.me/theorems/"))
+        let object = overlay.request(
+            for: try #require(index.pages["Primitives/b-page.md"]), hiddenPaths: [],
+            relations: Self.manifest, labels: .empty, formalStatus: status)
+        #expect(object.formal.map(\.anchor) == [nil, "sec"])
+    }
+
     @Test("a status snapshot that changed renders every page again")
     func snapshotChange() {
         let old = ContentFingerprints(pages: ["a.md": "1"], manifest: "m", macros: "t", formalStatus: "s1")

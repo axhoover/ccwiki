@@ -108,7 +108,8 @@ extension AppModel {
         var request: RenderRequest
         if let overlay {
             request = overlay.request(
-                for: page, hiddenPaths: unlistedPaths, relations: relations, labels: relationLabels)
+                for: page, hiddenPaths: unlistedPaths, relations: relations, labels: relationLabels,
+                formalStatus: formalStatus)
         } else {
             // No library yet: the text, unresolved, rather than nothing.
             request = RenderRequest(
@@ -203,19 +204,23 @@ struct PreviewOverlay: Sendable {
     }
 
     /// `page` rendered against the overlay, links to the added pages
-    /// marked new, without hover cards.
+    /// marked new, without hover cards. The formalization links read as the
+    /// reader's do: the same statuses, and an object page's lines kept.
     func request(
         for page: WikiPage, hiddenPaths: Set<String>, relations: RelationsManifest,
-        labels: RelationLabels
+        labels: RelationLabels, formalStatus: FormalStatusSnapshot
     ) -> RenderRequest {
         var renderer = PageRenderer(index: index, hiddenPaths: hiddenPaths)
         renderer.relations = relations
         renderer.relationLabels = labels
+        renderer.formalStatus = formalStatus
         renderer.buildsPreviews = false
         let rendered = renderer.request(for: page)
-        return RenderRequest(
+        var request = RenderRequest(
             path: rendered.path, title: rendered.title, markdown: rendered.markdown,
             html: nil, links: ReviewPayload.markingNew(rendered.links, newPages: newPages),
             anchor: nil, notices: rendered.notices)
+        request.formal = rendered.formal
+        return request
     }
 }
