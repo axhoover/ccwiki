@@ -87,6 +87,8 @@ struct CorpusTests {
         var renderer = PageRenderer(index: index)
         renderer.relations = manifest
         renderer.relationLabels = labels
+        let formalStatus = FormalStatusSnapshot.load(cloneRoot: URL(fileURLWithPath: path))
+        renderer.formalStatus = formalStatus
 
         let relationPages = index.pages.values
             .filter { $0.kind == .reduction || $0.kind == .barrier }
@@ -97,8 +99,12 @@ struct CorpusTests {
         var linkCount = 0
         var dead: [String] = []
         for page in relationPages {
+            // With the page's formalization, as the render request splices it.
+            let formal = manifest.relation(onPage: page.path).flatMap {
+                FormalLinks.metaPart($0.formal, status: formalStatus)
+            }
             guard let line = RelationMeta.line(
-                for: page.frontmatter, manifest: manifest, labels: labels)
+                for: page.frontmatter, manifest: manifest, labels: labels, formal: formal)
             else {
                 missing.append(page.path)
                 continue
