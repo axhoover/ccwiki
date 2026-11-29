@@ -38,6 +38,13 @@ curation and the golden file need a review round of their own, and
 `--selftest` on the new manifest ran past 10 minutes and 4.6 GB before it
 was stopped.
 
+**Corpus CI against the wiki's HEAD** (`aea8233`, wiki PR #70). Fixed
+here: the relation-meta corpus test now expects the formalization part,
+and `RelationText` reduces TeX spacing (`\,`, `\;`, `\:`, `\>`, `\ `,
+`\!`, `\quad`) that a barrier's `rationale.formal` brought. Wiki-side, not
+fixed here: `\cal M` in the DKO13 abstract fails the macro check, and
+LWE's link preview is 81,127 bytes against the 80 KB budget.
+
 The swiftui-pro, typography-designer and macos-design skills were not
 installed in this session. No type style was added: the lines reuse
 `.relation-meta`.
