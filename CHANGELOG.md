@@ -26,6 +26,12 @@ through the matches with Return, ⌘G and ⇧⌘G, or "No matches", and
 VoiceOver reads it out. Where a match is inside a formula, it gives the
 number of matches alone.
 
+**Lean formalizations.** Where cryptology.city links a result or a
+definition to its machine-checked Lean version on prove2.me, the reader
+shows the link as the site does: "Lean: proved" in the line under a
+reduction's title, and "Formal definition: …" under the heading it belongs
+to. A link says "part" when only part of the statement is formalized.
+
 ## 0.1.4 — 2026-10-20
 
 **Correct a page from the reader.** Three ways, from the Wiki menu, the

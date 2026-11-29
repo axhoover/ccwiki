@@ -387,7 +387,9 @@
 
   /** The line of relation fields Swift splices under a reduction or barrier
    *  H1 (RelationMeta.swift) ends in a marker comment, as on the site: the
-   *  comment goes, and its paragraph takes the `relation-meta` class. */
+   *  comment goes, and its paragraph takes the `relation-meta` class. Its
+   *  one link to the web, a prove2.me formalization, takes the `external`
+   *  arrow the site's CrawlLinks gives it. */
   function markRelationMeta(root) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
     var markers = [];
@@ -401,6 +403,50 @@
       paragraph.removeChild(marker);
       if (before && before.nodeType === Node.TEXT_NODE) before.data = before.data.replace(/\s+$/, "");
       paragraph.classList.add("relation-meta");
+      paragraph.querySelectorAll("a[href]").forEach(function (a) {
+        if (/^https?:/.test(a.getAttribute("href"))) a.classList.add("external");
+      });
+    });
+  }
+
+  /** RelationMeta.separator: a no-break space keeps the dot with the item
+   *  before it. */
+  var FORMAL_SEPARATOR = "\u00A0\u00B7 ";
+
+  /** An object page's prove2.me lines (FormalLinks.swift), placed as the
+   *  site's formalLinks.ts places them: the page's own under the H1, a
+   *  variant's under the heading its anchor names, each a `relation-meta`
+   *  paragraph. Built from text nodes, so nothing in them is read as
+   *  markup. A line whose heading is not on the page is left out, as on the
+   *  site; with no H1, the page's own line leads the page. */
+  function insertFormalLines(root, lines) {
+    if (!lines || !lines.length) return;
+    var h1 = root.querySelector("h1");
+    lines.forEach(function (line) {
+      var after = h1;
+      if (line.anchor) {
+        after = document.getElementById(line.anchor);
+        if (!after || !root.contains(after) || !/^H[1-6]$/.test(after.tagName)) return;
+      }
+      var paragraph = document.createElement("p");
+      paragraph.className = "relation-meta";
+      (line.links || []).forEach(function (link, i) {
+        if (i > 0) paragraph.appendChild(document.createTextNode(FORMAL_SEPARATOR));
+        if (link.prefix) paragraph.appendChild(document.createTextNode(link.prefix));
+        var a = document.createElement("a");
+        a.className = "external";
+        a.setAttribute("href", link.href);
+        if (link.title) a.setAttribute("title", link.title);
+        a.textContent = link.text;
+        paragraph.appendChild(a);
+      });
+      if (after) {
+        after.insertAdjacentElement("afterend", paragraph);
+      } else {
+        var first = root.firstElementChild;
+        while (first && first.classList.contains("notice")) first = first.nextElementSibling;
+        root.insertBefore(paragraph, first);
+      }
     });
   }
 
@@ -476,6 +522,9 @@
    *                                target, keyed by the href the link carries
    *   revision : string            (optional) the commit the page was read
    *                                from, returned with a selection
+   *   formal   : [{anchor, links: [{prefix, text, href, title}]}]
+   *                                (optional) an object page's prove2.me
+   *                                lines; `anchor` absent for the H1's
    * }
    */
   // Where each page was left, so Back and Forward return to the same place,
@@ -533,6 +582,7 @@
     }
     markByline(page);
     markRelationMeta(page);
+    insertFormalLines(page, payload.formal);
 
     if (keepY !== null) {
       window.scrollTo(0, keepY);

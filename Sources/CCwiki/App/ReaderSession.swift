@@ -681,6 +681,7 @@ final class ReaderSession: Identifiable {
         renderer.relationLabels = model.relationLabels
         renderer.linkPreviews = model.linkPreviews
         renderer.buildsPreviews = model.showsLinkPreviews
+        renderer.formalStatus = model.formalStatus
         var notices: [RenderRequest.Notice] = []
         if model.macros.isEmpty {
             notices.append(RenderRequest.Notice(

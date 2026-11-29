@@ -16,6 +16,9 @@ struct LoadedLibrary: Sendable {
     /// What the files held when this was built, for the next load to
     /// compare with (plans/reader-comforts.md §3.3).
     let fingerprints: ContentFingerprints
+    /// The prove2.me statuses the formalization links show, read from the
+    /// same scan as the manifest that lists the links.
+    var formalStatus = FormalStatusSnapshot.empty
 
     /// The definition: everything from the files. The full build stays the
     /// definition however loads come to reuse parts of it (§3.5). Logs how
@@ -69,6 +72,7 @@ struct LoadedLibrary: Sendable {
         let linkPreviews = timings.measure(.previews) {
             LinkPreviews(index: index, manifest: manifest, labels: labels)
         }
+        let formalStatus = scan.formalStatus.map(FormalStatusSnapshot.decode) ?? .empty
         return LoadedLibrary(
             index: index,
             backlinks: backlinks,
@@ -77,7 +81,8 @@ struct LoadedLibrary: Sendable {
             textGrep: textGrep,
             derivation: derivation,
             linkPreviews: linkPreviews,
-            fingerprints: scan.fingerprints)
+            fingerprints: scan.fingerprints,
+            formalStatus: formalStatus)
     }
 
     /// The library after `previous`, equal to `build`, with what changed
@@ -156,9 +161,10 @@ struct LibraryUpdate: Sendable {
         case .page(let path, _):
             guard let changes, !isFullBuild else { return true }
             // What every page's render reads: how links resolve, the
-            // relation line's names and fields, and the macros.
+            // relation line's names and fields, the macros, and the
+            // formalization links' statuses.
             if resolutionChanged || labelsChanged || changes.manifestChanged
-                || changes.macrosChanged {
+                || changes.macrosChanged || changes.formalStatusChanged {
                 return true
             }
             let changed = changes.changedFiles
@@ -192,6 +198,7 @@ struct LibraryUpdate: Sendable {
         ]
         if changes.manifestChanged { parts.append("manifest changed") }
         if changes.macrosChanged { parts.append("macros changed") }
+        if changes.formalStatusChanged { parts.append("formal statuses changed") }
         if resolutionChanged { parts.append("links resolve anew") }
         if labelsChanged { parts.append("labels changed") }
         if isFullBuild { parts.append("full build") }

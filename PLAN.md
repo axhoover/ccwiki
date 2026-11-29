@@ -192,6 +192,12 @@ redesign, not a refactor.
   links to a section (the site, a wikilink, a `ccwiki://` link), and
   saved pages and sections in the sidebar (⌘D). Each track and feature
   ends with an "As built" note.
+- [plans/formalizations.md](plans/formalizations.md) — **built on
+  `claude/project-thread-eocdg1`**: the wiki's prove2.me Lean
+  formalizations (`formal` in `relations.json`, statuses in
+  `.formal/status.json`) shown as the site shows them, in the reduction
+  line and under object and variant headings; and a design, not built, for
+  proposing an unproven result to prove2.me from the app (§4).
 - [PROGRESS.md](PROGRESS.md) — running log, newest first.
 - [PROBLEMS.md](PROBLEMS.md) — things that bit us.
 - [SWIFTUI-RULES.md](SWIFTUI-RULES.md) — hard-won SwiftUI rules; the code here
