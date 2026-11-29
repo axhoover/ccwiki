@@ -41,9 +41,10 @@ was stopped.
 **Corpus CI against the wiki's HEAD** (`aea8233`, wiki PR #70). Fixed
 here: the relation-meta corpus test now expects the formalization part,
 and `RelationText` reduces TeX spacing (`\,`, `\;`, `\:`, `\>`, `\ `,
-`\!`, `\quad`) that a barrier's `rationale.formal` brought. Wiki-side, not
-fixed here: `\cal M` in the DKO13 abstract fails the macro check, and
-LWE's link preview is 81,127 bytes against the 80 KB budget.
+`\!`, `\quad`) that a barrier's `rationale.formal` brought. Wiki-side:
+`\cal M` in the DKO13 abstract fails the macro check, so it goes to a
+wiki PR of its own. LWE's link previews reached 81,125 bytes, so their budget is now 100 KB
+(Alex's call).
 
 The swiftui-pro, typography-designer and macos-design skills were not
 installed in this session. No type style was added: the lines reuse
