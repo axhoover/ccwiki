@@ -163,6 +163,16 @@ import Testing
         #expect(RelationText.plain("$\\indcpa$") == "indcpa")
     }
 
+    @Test("spacing commands become a space, or none for a negative one")
+    func spacingCommands() {
+        // The GO96 barrier's rationale.formal, which brought `\,` to the manifest.
+        #expect(RelationText.sentence("at least $c\\,t \\log t$ accesses")
+            == "at least c t log t accesses")
+        #expect(RelationText.plain("$a\\;b\\:c\\>d\\ e$") == "a b c d e")
+        #expect(RelationText.plain("$\\Pr\\!\\left[E\\right]$") == "Pr[E]")
+        #expect(RelationText.plain("$x \\quad y \\qquad z$") == "x y z")
+    }
+
     @Test("braces that are text survive the pass that deletes grouping braces")
     func literalBraces() {
         #expect(RelationText.plain("$b \\getsr \\bits$") == "b ←$ {0,1}")

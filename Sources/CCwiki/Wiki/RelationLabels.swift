@@ -44,6 +44,7 @@ enum RelationText {
         // `\mapsto`, above). Spelled out although the fallback would produce
         // the same words, so the table says what the manifest needs.
         #"\Adv"#: "Adv", #"\log"#: "log", #"\min"#: "min", #"\bmod"#: "mod",
+        #"\quad"#: " ", #"\qquad"#: " ",
     ]
 
     /// Stands in for a literal `$` while the math is reduced, so the pass that
@@ -126,6 +127,11 @@ enum RelationText {
 
         text = text.replacingOccurrences(of: #"\{"#, with: literalOpenBrace)
         text = text.replacingOccurrences(of: #"\}"#, with: literalCloseBrace)
+        // Spacing control symbols (`$c\,t \log t$`): a space, which the pass
+        // below collapses, and none for the negative `\!`.
+        text = text.replacingOccurrences(
+            of: #"\\[,:;> ]"#, with: " ", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"\!"#, with: "")
         text = replacingCommands(in: text)
 
         // Only paired delimiters are left by now.
