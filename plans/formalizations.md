@@ -72,7 +72,7 @@ Checked in a browser (Playwright, the real `Resources/web`) against the
 identification-scheme and DLOG ⇒ Schnorr pages. Not checked in the app: no
 Mac in the session that wrote it, so `make shots` was not run.
 
-## 4. Not built: "Formalize on prove2.me" for an unformalized result
+## 4. "Formalize on prove2.me" for an unformalized result (§4.4 built, the rest not)
 
 The ask: from a result the wiki states but no one has formalized, start an
 agent that sets up a prove2.me mission for it.
@@ -158,7 +158,17 @@ non-negotiables (PLAN.md §3):
    the page's `formal` entries and `rationale.formal`. It is a draft PR, as
    always.
 
-### 4.4 A first step that needs no API
+### 4.4 A first step that needs no API (built)
+
+**As built:** Wiki → **Copy Formalization Brief**, enabled on a reduction
+page whose Statement is not yet formalized in full and proved
+(`FormalizationBrief.isOpen`). It copies Markdown (`FormalizationBrief.text`):
+the statement, its hypotheses and conclusion with their site URLs, kind,
+class, model, sources and loss, what is formalized already with statuses and
+`rationale.formal`, the page body, and the wiki's conventions
+(`CryptologyCity` namespace, `cryptology-city` tag, the `formal` follow-up),
+pointing at prove2.me's own skill for everything else. It sends nothing.
+Not yet on object pages. The design as first proposed:
 
 Before any of 4.3, the sheet can offer **Copy Formalization Brief**: the
 Statement, the linked definitions, the reference, the wiki's `formal`

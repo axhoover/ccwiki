@@ -450,6 +450,15 @@ struct CCwikiCommands: Commands {
             .keyboardShortcut("p", modifiers: [.command, .option])
             .disabled(!ShowPaperCommand.isEnabled(for: session?.currentPage))
 
+            // A reduction the wiki has not formalized in full, written up
+            // for an agent working in a prove2.me workspace
+            // (plans/formalizations.md §4.4). It copies; it sends nothing.
+            Button("Copy Formalization Brief") {
+                guard let model, let brief = session?.currentFormalizationBrief else { return }
+                model.copyToPasteboard(brief)
+            }
+            .disabled(session?.canCopyFormalizationBrief != true)
+
             Divider()
 
             // Correcting the page being read (plans/corrections.md §9). The

@@ -317,6 +317,44 @@ struct FormalizationTests {
         #expect(object.formal.map(\.anchor) == [nil, "sec"])
     }
 
+    // MARK: The formalization brief
+
+    @Test("a reduction is open until its whole Statement is formalized and proved")
+    func briefIsOpen() throws {
+        let relation = try #require(Self.manifest.relation(onPage: "Reductions/a-to-b.md"))
+        #expect(!FormalizationBrief.isOpen(relation, status: Self.snapshot(milestone: "Proved")))
+        #expect(FormalizationBrief.isOpen(relation, status: Self.snapshot(milestone: "Open")))
+        #expect(FormalizationBrief.isOpen(relation, status: .empty), "a status not known is not proved")
+    }
+
+    @Test("the brief states the result, what is formalized, the page, and defers to prove2.me")
+    func briefText() throws {
+        let (index, root) = try RelationMetaTests.makeIndex()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let page = try #require(index.pages["Reductions/a-to-b.md"])
+        let relation = try #require(Self.manifest.relation(onPage: page.path))
+        let brief = FormalizationBrief.text(
+            for: relation, page: page, manifest: Self.manifest,
+            labels: RelationLabels(manifest: Self.manifest, index: nil),
+            status: Self.snapshot(),
+            siteURL: { slug, anchor in
+                URL(string: "https://cryptology.city/\(slug)" + (anchor.map { "#" + $0 } ?? ""))
+            })
+        #expect(brief.hasPrefix("# Formalize on prove2.me: "))
+        #expect(brief.contains("https://github.com/prove2me/prove2me_workspace"))
+        #expect(brief.contains("Leave the proposal as a Draft"))
+        #expect(brief.contains("- Page: https://cryptology.city/Reductions/a-to-b"))
+        #expect(brief.contains("- Model: rom"))
+        #expect(brief.contains("Hypothesis:\n- "))
+        #expect(brief.contains("Conclusion:\n- B (`b`): https://cryptology.city/b-page"))
+        #expect(brief.contains("Together these formalize the whole Statement."))
+        #expect(brief.contains("How they differ: Proved for a fixed group."))
+        #expect(brief.contains("- theorem `\(Self.rom)`, Proved: https://prove2.me/theorems/\(Self.theoremID)"))
+        #expect(brief.contains("- theorem `\(Self.sim)`, Open: "))
+        #expect(brief.contains("````markdown\n# A ⇒ B"))
+        #expect(brief.contains("`CryptologyCity` namespace"))
+    }
+
     @Test("a status snapshot that changed renders every page again")
     func snapshotChange() {
         let old = ContentFingerprints(pages: ["a.md": "1"], manifest: "m", macros: "t", formalStatus: "s1")

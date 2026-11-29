@@ -20,6 +20,13 @@ snapshot at `.formal/status.json`. The reader shows them as the site does
   sources. Object pages: lines under the H1 and variant headings, inserted
   by `ccwiki.js` after render so `SourceLineMap` is untouched.
 - `FormalizationTests` ports the site's cases.
+- The editor preview shows them too (a review finding: it had dropped
+  the status and the object-page lines).
+- Wiki → **Copy Formalization Brief** on a reduction not yet formalized
+  in full: the result, what is formalized, the page and the wiki's
+  conventions as Markdown, for an agent in a `prove2me_workspace`
+  (plans/formalizations.md §4.4; Alex chose this first step over the full
+  agent job of §4.3).
 
 **Wiki drift found, not fixed here.** Since the golden file's wiki commit
 (`ab81f02`, 2026-10-04) the manifest grew from 262 objects, 283 reductions

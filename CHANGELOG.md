@@ -32,6 +32,11 @@ shows the link as the site does: "Lean: proved" in the line under a
 reduction's title, and "Formal definition: …" under the heading it belongs
 to. A link says "part" when only part of the statement is formalized.
 
+**Copy Formalization Brief.** On a reduction that is not yet formalized in
+full, Wiki → Copy Formalization Brief copies the result, what is
+formalized already and the page itself, written up for an agent drafting a
+prove2.me mission proposal.
+
 ## 0.1.4 — 2026-10-20
 
 **Correct a page from the reader.** Three ways, from the Wiki menu, the
